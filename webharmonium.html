@@ -263,22 +263,33 @@
             transition: opacity 0.8s ease, visibility 0.8s ease;
             gap: 0;
         }
+
         #load.hiding {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
+
         .splash-icon {
             font-size: 76px;
             color: #1abc9c;
             margin-bottom: 22px;
             animation: splash-float 2.4s ease-in-out infinite;
-            filter: drop-shadow(0 0 24px rgba(26,188,156,0.55)) drop-shadow(0 0 60px rgba(26,188,156,0.25));
+            filter: drop-shadow(0 0 24px rgba(26, 188, 156, 0.55)) drop-shadow(0 0 60px rgba(26, 188, 156, 0.25));
         }
+
         @keyframes splash-float {
-            0%,100% { transform: translateY(0) scale(1); }
-            50%      { transform: translateY(-14px) scale(1.06); }
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-14px) scale(1.06);
+            }
         }
+
         .splash-title {
             font-size: clamp(22px, 6vw, 46px);
             color: #ecf0f1;
@@ -286,8 +297,9 @@
             font-weight: 200;
             letter-spacing: 10px;
             text-transform: uppercase;
-            animation: splash-rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+            animation: splash-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
         }
+
         .splash-sub {
             font-size: clamp(10px, 2.5vw, 13px);
             color: #1abc9c;
@@ -297,29 +309,45 @@
             margin: 0 0 44px 0;
             animation: splash-rise 0.9s ease 0.5s forwards;
         }
+
         @keyframes splash-rise {
-            from { opacity:0; transform: translateY(14px); }
-            to   { opacity:1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         .splash-bar-wrap {
             width: min(260px, 65vw);
             height: 3px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
             border-radius: 3px;
             overflow: hidden;
             animation: splash-rise 0.5s ease 0.8s both;
         }
+
         .splash-bar {
             height: 100%;
             width: 0;
             background: linear-gradient(90deg, #0e8c6e, #1abc9c, #48dbbb);
             border-radius: 3px;
-            box-shadow: 0 0 10px rgba(26,188,156,0.7);
-            animation: bar-fill 2.2s cubic-bezier(0.4,0,0.2,1) 0.5s forwards;
+            box-shadow: 0 0 10px rgba(26, 188, 156, 0.7);
+            animation: bar-fill 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
         }
+
         @keyframes bar-fill {
-            from { width:0; }
-            to   { width:100%; }
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
         }
 
         .splash-btn {
@@ -338,10 +366,11 @@
             animation: splash-rise 0.6s ease 1.2s forwards;
             transition: background 0.2s, color 0.2s, box-shadow 0.2s;
         }
+
         .splash-btn:hover {
             background: #1abc9c;
             color: #050d18;
-            box-shadow: 0 0 18px rgba(26,188,156,0.55);
+            box-shadow: 0 0 18px rgba(26, 188, 156, 0.55);
         }
 
         /* Responsive: tablet (≤768px) */
@@ -396,7 +425,7 @@
     </style>
     <title>Web Harmonium - developed by Rajaraman Iyer</title>
     <script>
-        var sampleURL = 'audio/harmonium-kannan-orig.wav';
+        var sampleURL = './audio/harmonium-kannan-orig.wav';
         var debug = false;
 
         var AudioContext = AudioContext || webkitAudioContext,
@@ -405,7 +434,7 @@
         var audioBuffer = null;
         var gainNode = null;
         var reverbNode = null;
-        var useReverb = false;
+        var useReverb = true;
         var sourceNodes = new Array();
         var sourceNodeState = new Array();
         var keyboardMap = {
@@ -672,17 +701,28 @@
             request.responseType = 'arraybuffer';
 
             request.addEventListener('load', function () {
-                context.decodeAudioData(
-                    request.response,
-                    function (buffer) {
-                        if (debug) console.log("Got sample. Size", buffer.length)
-                        audioBuffer = buffer;
-                        init();
-                    },
-                    function (e) {
-                        console.error('ERROR: context.decodeAudioData:', e);
-                    }
-                );
+                if (request.status >= 200 && request.status < 300) {
+                    context.decodeAudioData(
+                        request.response,
+                        function (buffer) {
+                            if (debug) console.log("Got sample. Size", buffer.length)
+                            audioBuffer = buffer;
+                            init();
+                        },
+                        function (e) {
+                            console.error('ERROR: context.decodeAudioData:', e);
+                            init(); // Fallback so UI shows
+                        }
+                    );
+                } else {
+                    console.error('ERROR: Fetch failed with status:', request.status);
+                    init(); // Fallback so UI shows
+                }
+            });
+
+            request.addEventListener('error', function () {
+                console.error('ERROR: Network error during fetch');
+                init(); // Fallback so UI shows
             });
 
             request.send();
@@ -871,13 +911,21 @@
             if (_loaded) return;
             _loaded = true;
             var overlay = document.getElementById('load');
+            var mainScreen = document.getElementById('mainScreen');
             overlay.classList.add('hiding');
             overlay.addEventListener('transitionend', function () {
                 overlay.style.display = 'none';
             }, { once: true });
-            load();
+            
+            // ALWAYS show the main screen when splash is dismissed
+            if (mainScreen) mainScreen.style.display = 'block';
+            
+            // Ensure AudioContext is resumed (might be suspended by browser)
+            if (context && context.state === 'suspended') {
+                context.resume();
+            }
         }
-        // Start loading immediately (AudioContext may suspend until first key press — that's fine)
+        // Start loading once
         load();
         // Auto-dismiss splash after the progress bar animation completes
         setTimeout(_autoLoad, 2700);
@@ -1033,180 +1081,210 @@
                         </linearGradient>
                     </defs>
                     <g clip-path="url(#keyboardClip)">
-                    <!-- White key ` : right-notched, bottom x:0-21 -->
-                    <path d="M 0,0 L 14,0 L 14,50 L 21,50 L 21,97 Q 21,100 18,100 L 3,100 Q 0,100 0,97 Z"
-                        class="white" key="`" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 1 : x:14-28 -->
-                    <path d="M 14,0 L 28,0 L 28,47 Q 28,50 25,50 L 17,50 Q 14,50 14,47 Z"
-                        class="black" key="1" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key q : double-notched, bottom x:21-42 -->
-                    <path d="M 21,50 L 28,50 L 28,0 L 35,0 L 35,50 L 42,50 L 42,97 Q 42,100 39,100 L 24,100 Q 21,100 21,97 Z"
-                        class="white" key="q" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 2 : x:35-49 -->
-                    <path d="M 35,0 L 49,0 L 49,47 Q 49,50 46,50 L 38,50 Q 35,50 35,47 Z"
-                        class="black" key="2" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key w : left-notched, bottom x:42-63 -->
-                    <path d="M 42,50 L 49,50 L 49,0 L 63,0 L 63,97 Q 63,100 60,100 L 45,100 Q 42,100 42,97 Z"
-                        class="white" key="w" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key e : right-notched, bottom x:63-84 -->
-                    <path d="M 63,0 L 77,0 L 77,50 L 84,50 L 84,97 Q 84,100 81,100 L 66,100 Q 63,100 63,97 Z"
-                        class="white" key="e" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 4 : x:77-91 -->
-                    <path d="M 77,0 L 91,0 L 91,47 Q 91,50 88,50 L 80,50 Q 77,50 77,47 Z"
-                        class="black" key="4" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key r : double-notched, bottom x:84-105 -->
-                    <path d="M 84,50 L 91,50 L 91,0 L 98,0 L 98,50 L 105,50 L 105,97 Q 105,100 102,100 L 87,100 Q 84,100 84,97 Z"
-                        class="white" key="r" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 5 : x:98-112 -->
-                    <path d="M 98,0 L 112,0 L 112,47 Q 112,50 109,50 L 101,50 Q 98,50 98,47 Z"
-                        class="black" key="5" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key t : left-notched, bottom x:105-126 -->
-                    <path d="M 105,50 L 112,50 L 112,0 L 126,0 L 126,97 Q 126,100 123,100 L 108,100 Q 105,100 105,97 Z"
-                        class="white" key="t" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key y : right-notched, bottom x:126-147 -->
-                    <path d="M 126,0 L 140,0 L 140,50 L 147,50 L 147,97 Q 147,100 144,100 L 129,100 Q 126,100 126,97 Z"
-                        class="white" key="y" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 7 : x:140-154 -->
-                    <path d="M 140,0 L 154,0 L 154,47 Q 154,50 151,50 L 143,50 Q 140,50 140,47 Z"
-                        class="black" key="7" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key u : double-notched, bottom x:147-168 -->
-                    <path d="M 147,50 L 154,50 L 154,0 L 161,0 L 161,50 L 168,50 L 168,97 Q 168,100 165,100 L 150,100 Q 147,100 147,97 Z"
-                        class="white" key="u" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 8 : x:161-175 -->
-                    <path d="M 161,0 L 175,0 L 175,47 Q 175,50 172,50 L 164,50 Q 161,50 161,47 Z"
-                        class="black" key="8" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key i : double-notched, bottom x:168-189 -->
-                    <path d="M 168,50 L 175,50 L 175,0 L 182,0 L 182,50 L 189,50 L 189,97 Q 189,100 186,100 L 171,100 Q 168,100 168,97 Z"
-                        class="white" key="i" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key 9 : x:182-196 -->
-                    <path d="M 182,0 L 196,0 L 196,47 Q 196,50 193,50 L 185,50 Q 182,50 182,47 Z"
-                        class="black" key="9" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key o : left-notched, bottom x:189-210 -->
-                    <path d="M 189,50 L 196,50 L 196,0 L 210,0 L 210,97 Q 210,100 207,100 L 192,100 Q 189,100 189,97 Z"
-                        class="white" key="o" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key p : right-notched, bottom x:210-231 -->
-                    <path d="M 210,0 L 224,0 L 224,50 L 231,50 L 231,97 Q 231,100 228,100 L 213,100 Q 210,100 210,97 Z"
-                        class="white" key="p" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key - : x:224-238 -->
-                    <path d="M 224,0 L 238,0 L 238,47 Q 238,50 235,50 L 227,50 Q 224,50 224,47 Z"
-                        class="black" key="-" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key [ : double-notched, bottom x:231-252 -->
-                    <path d="M 231,50 L 238,50 L 238,0 L 245,0 L 245,50 L 252,50 L 252,97 Q 252,100 249,100 L 234,100 Q 231,100 231,97 Z"
-                        class="white" key="[" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- Black key = : x:245-259 -->
-                    <path d="M 245,0 L 259,0 L 259,47 Q 259,50 256,50 L 248,50 Q 245,50 245,47 Z"
-                        class="black" key="=" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key ] : left-notched, bottom x:252-273 -->
-                    <path d="M 252,50 L 259,50 L 259,0 L 273,0 L 273,97 Q 273,100 270,100 L 255,100 Q 252,100 252,97 Z"
-                        class="white" key="]" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                    <!-- White key \ : plain rect, bottom x:273-294 -->
-                    <path d="M 273,0 L 294,0 L 294,97 Q 294,100 291,100 L 276,100 Q 273,100 273,97 Z"
-                        class="white" key="\" onmousedown="play(this)" onmouseup="stop(this)"
-                        ontouchstart="play(this)" ontouchend="stop(this)"
-                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key ` : right-notched, bottom x:0-21 -->
+                        <path d="M 0,0 L 14,0 L 14,50 L 21,50 L 21,97 Q 21,100 18,100 L 3,100 Q 0,100 0,97 Z"
+                            class="white" key="`" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 1 : x:14-28 -->
+                        <path d="M 14,0 L 28,0 L 28,47 Q 28,50 25,50 L 17,50 Q 14,50 14,47 Z" class="black" key="1"
+                            onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key q : double-notched, bottom x:21-42 -->
+                        <path
+                            d="M 21,50 L 28,50 L 28,0 L 35,0 L 35,50 L 42,50 L 42,97 Q 42,100 39,100 L 24,100 Q 21,100 21,97 Z"
+                            class="white" key="q" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 2 : x:35-49 -->
+                        <path d="M 35,0 L 49,0 L 49,47 Q 49,50 46,50 L 38,50 Q 35,50 35,47 Z" class="black" key="2"
+                            onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key w : left-notched, bottom x:42-63 -->
+                        <path d="M 42,50 L 49,50 L 49,0 L 63,0 L 63,97 Q 63,100 60,100 L 45,100 Q 42,100 42,97 Z"
+                            class="white" key="w" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key e : right-notched, bottom x:63-84 -->
+                        <path d="M 63,0 L 77,0 L 77,50 L 84,50 L 84,97 Q 84,100 81,100 L 66,100 Q 63,100 63,97 Z"
+                            class="white" key="e" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 4 : x:77-91 -->
+                        <path d="M 77,0 L 91,0 L 91,47 Q 91,50 88,50 L 80,50 Q 77,50 77,47 Z" class="black" key="4"
+                            onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key r : double-notched, bottom x:84-105 -->
+                        <path
+                            d="M 84,50 L 91,50 L 91,0 L 98,0 L 98,50 L 105,50 L 105,97 Q 105,100 102,100 L 87,100 Q 84,100 84,97 Z"
+                            class="white" key="r" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 5 : x:98-112 -->
+                        <path d="M 98,0 L 112,0 L 112,47 Q 112,50 109,50 L 101,50 Q 98,50 98,47 Z" class="black" key="5"
+                            onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key t : left-notched, bottom x:105-126 -->
+                        <path
+                            d="M 105,50 L 112,50 L 112,0 L 126,0 L 126,97 Q 126,100 123,100 L 108,100 Q 105,100 105,97 Z"
+                            class="white" key="t" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key y : right-notched, bottom x:126-147 -->
+                        <path
+                            d="M 126,0 L 140,0 L 140,50 L 147,50 L 147,97 Q 147,100 144,100 L 129,100 Q 126,100 126,97 Z"
+                            class="white" key="y" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 7 : x:140-154 -->
+                        <path d="M 140,0 L 154,0 L 154,47 Q 154,50 151,50 L 143,50 Q 140,50 140,47 Z" class="black"
+                            key="7" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key u : double-notched, bottom x:147-168 -->
+                        <path
+                            d="M 147,50 L 154,50 L 154,0 L 161,0 L 161,50 L 168,50 L 168,97 Q 168,100 165,100 L 150,100 Q 147,100 147,97 Z"
+                            class="white" key="u" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 8 : x:161-175 -->
+                        <path d="M 161,0 L 175,0 L 175,47 Q 175,50 172,50 L 164,50 Q 161,50 161,47 Z" class="black"
+                            key="8" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key i : double-notched, bottom x:168-189 -->
+                        <path
+                            d="M 168,50 L 175,50 L 175,0 L 182,0 L 182,50 L 189,50 L 189,97 Q 189,100 186,100 L 171,100 Q 168,100 168,97 Z"
+                            class="white" key="i" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key 9 : x:182-196 -->
+                        <path d="M 182,0 L 196,0 L 196,47 Q 196,50 193,50 L 185,50 Q 182,50 182,47 Z" class="black"
+                            key="9" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key o : left-notched, bottom x:189-210 -->
+                        <path
+                            d="M 189,50 L 196,50 L 196,0 L 210,0 L 210,97 Q 210,100 207,100 L 192,100 Q 189,100 189,97 Z"
+                            class="white" key="o" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key p : right-notched, bottom x:210-231 -->
+                        <path
+                            d="M 210,0 L 224,0 L 224,50 L 231,50 L 231,97 Q 231,100 228,100 L 213,100 Q 210,100 210,97 Z"
+                            class="white" key="p" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key - : x:224-238 -->
+                        <path d="M 224,0 L 238,0 L 238,47 Q 238,50 235,50 L 227,50 Q 224,50 224,47 Z" class="black"
+                            key="-" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key [ : double-notched, bottom x:231-252 -->
+                        <path
+                            d="M 231,50 L 238,50 L 238,0 L 245,0 L 245,50 L 252,50 L 252,97 Q 252,100 249,100 L 234,100 Q 231,100 231,97 Z"
+                            class="white" key="[" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- Black key = : x:245-259 -->
+                        <path d="M 245,0 L 259,0 L 259,47 Q 259,50 256,50 L 248,50 Q 245,50 245,47 Z" class="black"
+                            key="=" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key ] : left-notched, bottom x:252-273 -->
+                        <path
+                            d="M 252,50 L 259,50 L 259,0 L 273,0 L 273,97 Q 273,100 270,100 L 255,100 Q 252,100 252,97 Z"
+                            class="white" key="]" onmousedown="play(this)" onmouseup="stop(this)"
+                            ontouchstart="play(this)" ontouchend="stop(this)"
+                            ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                        <!-- White key \ : plain rect, bottom x:273-294 -->
+                        <path d="M 273,0 L 294,0 L 294,97 Q 294,100 291,100 L 276,100 Q 273,100 273,97 Z" class="white"
+                            key="\" onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)"
+                            ontouchend="stop(this)" ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                            ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
 
-                    <!--white keys-->
-                    <text x="7"   y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">`</text>
-                    <text x="28"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">q</text>
-                    <text x="49"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">w</text>
-                    <text x="70"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">e</text>
-                    <text x="91"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">r</text>
-                    <text x="112" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">t</text>
-                    <text x="133" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">y</text>
-                    <text x="154" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">u</text>
-                    <text x="175" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">i</text>
-                    <text x="196" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">o</text>
-                    <text x="217" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">p</text>
-                    <text x="238" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">[</text>
-                    <text x="259" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">]</text>
-                    <text x="278" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">\</text>
+                        <!--white keys-->
+                        <text x="7" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">`</text>
+                        <text x="28" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">q</text>
+                        <text x="49" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">w</text>
+                        <text x="70" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">e</text>
+                        <text x="91" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">r</text>
+                        <text x="112" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">t</text>
+                        <text x="133" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">y</text>
+                        <text x="154" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">u</text>
+                        <text x="175" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">i</text>
+                        <text x="196" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">o</text>
+                        <text x="217" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">p</text>
+                        <text x="238" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">[</text>
+                        <text x="259" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">]</text>
+                        <text x="278" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555"
+                            opacity="0.55">\</text>
 
-                    <!--black keys-->
-                    <text x="16"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">1</text>
-                    <text x="37"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">2</text>
-                    <text x="79"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">4</text>
-                    <text x="100" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">5</text>
-                    <text x="142" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">7</text>
-                    <text x="163" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">8</text>
-                    <text x="184" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">9</text>
-                    <text x="226" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">-</text>
-                    <text x="247" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">=</text>
+                        <!--black keys-->
+                        <text x="16" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">1</text>
+                        <text x="37" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">2</text>
+                        <text x="79" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">4</text>
+                        <text x="100" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">5</text>
+                        <text x="142" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">7</text>
+                        <text x="163" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">8</text>
+                        <text x="184" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">9</text>
+                        <text x="226" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">-</text>
+                        <text x="247" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb"
+                            opacity="0.6">=</text>
 
-                    <!--note names-->
-                    <text x="70"  y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">C</text>
-                    <text x="91"  y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">D</text>
-                    <text x="112" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">E</text>
-                    <text x="133" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">F</text>
-                    <text x="154" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">G</text>
-                    <text x="175" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">A</text>
-                    <text x="196" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">B</text>
+                        <!--note names-->
+                        <text x="70" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">C</text>
+                        <text x="91" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">D</text>
+                        <text x="112" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">E</text>
+                        <text x="133" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">F</text>
+                        <text x="154" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">G</text>
+                        <text x="175" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">A</text>
+                        <text x="196" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600"
+                            fill="#4dd0c4" opacity="0.75">B</text>
                     </g>
                 </svg>
             </div>
