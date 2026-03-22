@@ -210,7 +210,7 @@
 
                 // Fetch the sample
                 var request = new XMLHttpRequest();
-                request.open('GET', madhyamSruthi + pitchSelected + ".wav", true);
+                request.open('GET', "audio/" + madhyamSruthi + pitchSelected + ".wav", true);
                 request.responseType = 'arraybuffer';
 
                 request.addEventListener('load', function () {

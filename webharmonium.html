@@ -175,7 +175,7 @@
     </style>
     <title>Web Harmonium - developed by Rajaraman Iyer</title>
     <script>
-        var sampleURL = 'harmonium-kannan-orig.wav';
+        var sampleURL = 'audio/harmonium-kannan-orig.wav';
         var debug = false;
 
         var AudioContext = AudioContext || webkitAudioContext,
@@ -370,7 +370,7 @@
             reverbNode = context.createConvolver();
 
             var request1 = new XMLHttpRequest();
-            request1.open('GET', "reverb.wav", true);
+            request1.open('GET', "audio/reverb.wav", true);
             request1.responseType = 'arraybuffer';
 
             request1.addEventListener('load', function () {

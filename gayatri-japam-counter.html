@@ -7,7 +7,7 @@
 </head>
 <body>
     <audio id="myAudio" controls>
-        <source src="gayatri.wav" type="audio/wav">
+        <source src="audio/gayatri.wav" type="audio/wav">
         Your browser does not support the audio element.
     </audio>
     <p>Loop count: <span id="loopCounter">0</span></p>
@@ -16,8 +16,8 @@
         // Get references to the audio and counter elements
         const audio = document.getElementById('myAudio');
         const loopCounter = document.getElementById('loopCounter');
-        const bell = new Audio("bell.wav")
-        const tick = new Audio("tick.wav")
+        const bell = new Audio("audio/bell.wav")
+        const tick = new Audio("audio/tick.wav")
 
         // Initialize the counter
         let count = 0;

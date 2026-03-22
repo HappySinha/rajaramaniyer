@@ -2,7 +2,7 @@ const staticDevCoffee = "web-harmonium";
 const assets = [
   "/",
   "/webharmonium.html",
-  "/harmonium-kannan-orig.wav"
+  "/audio/harmonium-kannan-orig.wav"
 ];
 
 self.addEventListener("install", installEvent => {
