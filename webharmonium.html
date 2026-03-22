@@ -24,100 +24,192 @@
     <link rel="apple-touch-icon" href="images/icons/webharmonium_512.png" />
 
     <style>
-        .white {
-            fill: white;
-            stroke: black;
-            stroke-width: 1;
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            background-color: #1a252f;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            gap: 20px;
+            z-index: 10;
+            min-height: 60px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-group label {
+            margin: 0;
+            padding: 0;
+            font-weight: bold;
+            color: #bdc3c7;
+        }
+
+        .icon-btn {
+            background-color: #34495e;
+            color: #ecf0f1;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
             cursor: pointer;
-            margin: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .icon-btn:hover {
+            background-color: #4b6584;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .keyboard-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            padding: 20px 12px 24px 12px;
+            background: linear-gradient(180deg, #1a252f 0%, #2c3e50 60%, #1a252f 100%);
+            box-shadow: inset 0 -20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        svg {
+            width: 100%;
+            max-height: 100%;
+            filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.7)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+            border-radius: 4px;
+        }
+
+        /* Key press ripple animation */
+        @keyframes ripple {
+            0% {
+                opacity: 1;
+                r: 4;
+            }
+
+            100% {
+                opacity: 0;
+                r: 20;
+            }
+        }
+
+        .key-ripple {
+            animation: ripple 0.35s ease-out forwards;
+            fill: rgba(26, 188, 156, 0.5);
+            pointer-events: none;
+        }
+
+        .white {
+            fill: url(#whiteKeyGrad);
+            stroke: #555;
+            stroke-width: 0.8;
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: top center;
+            transform: scaleY(1);
+            transition: fill 0.08s ease-out, filter 0.08s ease-out, stroke 0.08s, transform 0.06s ease-out;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+        }
+
+        .white:hover {
+            fill: #d0d8dc;
+            filter: drop-shadow(0 2px 8px rgba(26, 188, 156, 0.35));
+        }
+
+        .white.active {
+            fill: url(#whiteActiveGrad);
+            stroke: #0ed9b0;
+            stroke-width: 2;
+            transform: scaleY(0.95);
+            filter: drop-shadow(0 0 12px rgba(26, 188, 156, 0.9)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
         }
 
         .black {
-            fill: black;
-            stroke: black;
-            stroke-width: 1;
+            fill: url(#blackKeyGrad);
+            stroke: #000;
+            stroke-width: 0.8;
             cursor: pointer;
-            margin: 2px;
+            transform-box: fill-box;
+            transform-origin: top center;
+            transform: scaleY(1);
+            transition: fill 0.08s ease-out, filter 0.08s ease-out, stroke 0.08s, transform 0.06s ease-out;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.8));
         }
 
-        .white1:hover {
-            fill: #9e9e9e;
-            stroke: lightblue;
-            cursor: pointer;
-            stroke-width: 1;
-
+        .black:hover {
+            fill: #2a2a2a;
+            filter: drop-shadow(0 2px 8px rgba(26, 188, 156, 0.35));
         }
 
-        .black1:hover {
-            fill: #515151;
-            stroke: lightblue;
-            stroke-width: 1;
-
+        .black.active {
+            fill: url(#blackActiveGrad);
+            stroke: #0ed9b0;
+            stroke-width: 1.8;
+            transform: scaleY(0.95);
+            filter: drop-shadow(0 0 12px rgba(26, 188, 156, 0.8)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95));
         }
 
+        /* Sliders and Switches */
         .slidecontainer {
             width: 100%;
-            /* Width of the outside container */
         }
 
-        /* The slider itself */
         .slider {
             -webkit-appearance: none;
-            /* Override default CSS styles */
             appearance: none;
-            width: 100%;
-            /* Full-width */
-            height: 25px;
-            /* Specified height */
-            background: #d3d3d3;
-            /* Grey background */
+            width: 100px;
+            height: 10px;
+            border-radius: 5px;
+            background: #34495e;
             outline: none;
-            /* Remove outline */
-            opacity: 0.7;
-            /* Set transparency (for mouse-over effects on hover) */
-            -webkit-transition: .2s;
-            /* 0.2 seconds transition on hover */
             transition: opacity .2s;
         }
 
-        /* Mouse-over effects */
-        .slider:hover {
-            opacity: 1;
-            /* Fully shown on mouse-over */
-        }
-
-        /* The slider handle (use -webkit- (Chrome, Opera, Safari, Edge) and -moz- (Firefox) to override default look) */
         .slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            /* Override default look */
             appearance: none;
-            width: 25px;
-            /* Set a specific slider handle width */
-            height: 25px;
-            /* Slider handle height */
-            background: #4CAF50;
-            /* Green background */
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1abc9c;
             cursor: pointer;
-            /* Cursor on hover */
         }
 
-        .slider::-moz-range-thumb {
-            width: 25px;
-            /* Set a specific slider handle width */
-            height: 25px;
-            /* Slider handle height */
-            background: #4CAF50;
-            /* Green background */
-            cursor: pointer;
-            /* Cursor on hover */
-        }
-
-        /* CSS for toggle button */
         .switch {
             position: relative;
             display: inline-block;
-            width: 60px;
-            height: 34px;
+            width: 40px;
+            height: 20px;
         }
 
         .switch input {
@@ -133,44 +225,173 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: #ccc;
-            -webkit-transition: .4s;
+            background-color: #34495e;
             transition: .4s;
+            border-radius: 20px;
         }
 
         .toggle:before {
             position: absolute;
             content: "";
-            height: 26px;
-            width: 26px;
-            left: 4px;
-            bottom: 4px;
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
             background-color: white;
-            -webkit-transition: .4s;
             transition: .4s;
+            border-radius: 50%;
         }
 
         input:checked+.toggle {
-            background-color: #2196F3;
-        }
-
-        input:focus+.toggle {
-            box-shadow: 0 0 1px #2196F3;
+            background-color: #1abc9c;
         }
 
         input:checked+.toggle:before {
-            -webkit-transform: translateX(26px);
-            -ms-transform: translateX(26px);
-            transform: translateX(26px);
+            transform: translateX(20px);
         }
 
-        /* Rounded sliders */
-        .toggle.round {
-            border-radius: 34px;
+        /* ── Modern Splash Screen ─────────────────────────── */
+        #load {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 50% 40%, #0d2137 0%, #050d18 100%);
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            gap: 0;
+        }
+        #load.hiding {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-icon {
+            font-size: 76px;
+            color: #1abc9c;
+            margin-bottom: 22px;
+            animation: splash-float 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 24px rgba(26,188,156,0.55)) drop-shadow(0 0 60px rgba(26,188,156,0.25));
+        }
+        @keyframes splash-float {
+            0%,100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-14px) scale(1.06); }
+        }
+        .splash-title {
+            font-size: clamp(22px, 6vw, 46px);
+            color: #ecf0f1;
+            margin: 0 0 6px 0;
+            font-weight: 200;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            animation: splash-rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+        }
+        .splash-sub {
+            font-size: clamp(10px, 2.5vw, 13px);
+            color: #1abc9c;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            margin: 0 0 44px 0;
+            animation: splash-rise 0.9s ease 0.5s forwards;
+        }
+        @keyframes splash-rise {
+            from { opacity:0; transform: translateY(14px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .splash-bar-wrap {
+            width: min(260px, 65vw);
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            animation: splash-rise 0.5s ease 0.8s both;
+        }
+        .splash-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #0e8c6e, #1abc9c, #48dbbb);
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(26,188,156,0.7);
+            animation: bar-fill 2.2s cubic-bezier(0.4,0,0.2,1) 0.5s forwards;
+        }
+        @keyframes bar-fill {
+            from { width:0; }
+            to   { width:100%; }
         }
 
-        .toggle.round:before {
-            border-radius: 50%;
+        .splash-btn {
+            margin-top: 32px;
+            padding: 10px 28px;
+            background: transparent;
+            border: 1.5px solid #1abc9c;
+            color: #1abc9c;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-radius: 30px;
+            cursor: pointer;
+            opacity: 0;
+            animation: splash-rise 0.6s ease 1.2s forwards;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .splash-btn:hover {
+            background: #1abc9c;
+            color: #050d18;
+            box-shadow: 0 0 18px rgba(26,188,156,0.55);
+        }
+
+        /* Responsive: tablet (≤768px) */
+        @media (max-width: 768px) {
+            .top-control-bar {
+                gap: 10px;
+                padding: 8px 10px;
+            }
+
+            .control-group {
+                font-size: 12px;
+                padding: 6px 10px;
+                gap: 6px;
+            }
+
+            .icon-btn {
+                padding: 5px 9px;
+                font-size: 12px;
+            }
+
+            .slider {
+                width: 70px;
+            }
+        }
+
+        /* Responsive: mobile (≤480px) */
+        @media (max-width: 480px) {
+            .top-control-bar {
+                gap: 6px;
+                padding: 6px 6px;
+            }
+
+            .control-group {
+                font-size: 11px;
+                padding: 5px 8px;
+                gap: 5px;
+            }
+
+            .icon-btn {
+                padding: 4px 7px;
+                font-size: 11px;
+            }
+
+            .slider {
+                width: 55px;
+            }
+
+            .keyboard-container {
+                padding: 10px 4px 14px 4px;
+            }
         }
     </style>
     <title>Web Harmonium - developed by Rajaraman Iyer</title>
@@ -188,65 +409,65 @@
         var sourceNodes = new Array();
         var sourceNodeState = new Array();
         var keyboardMap = {
-            "s": 53,   "S": 53,
-            "a": 54,   "A": 54,
-            "`": 55,   
-            "1": 56,   
-            "q": 57,   "Q": 57,
-            "2": 58,   
-            "w": 59,   "W": 59,
-            "e": 60,   "E": 60,
-            "4": 61,   
-            "r": 62,   "R": 62,
-            "5": 63,   
-            "t": 64,   "T": 64,
-            "y": 65,   "Y": 65,
-            "7": 66,   
-            "u": 67,   "U": 67,
-            "8": 68,   
-            "i": 69,   "I": 69,
-            "9": 70,   
-            "o": 71,   "O": 71,
-            "p": 72,   "P": 72,
-            "-": 73,   
-            "[": 74,   
-            "=": 75,   
-            "]": 76,   
-            "\\": 77,  
-            "'": 78,   
+            "s": 53, "S": 53,
+            "a": 54, "A": 54,
+            "`": 55,
+            "1": 56,
+            "q": 57, "Q": 57,
+            "2": 58,
+            "w": 59, "W": 59,
+            "e": 60, "E": 60,
+            "4": 61,
+            "r": 62, "R": 62,
+            "5": 63,
+            "t": 64, "T": 64,
+            "y": 65, "Y": 65,
+            "7": 66,
+            "u": 67, "U": 67,
+            "8": 68,
+            "i": 69, "I": 69,
+            "9": 70,
+            "o": 71, "O": 71,
+            "p": 72, "P": 72,
+            "-": 73,
+            "[": 74,
+            "=": 75,
+            "]": 76,
+            "\\": 77,
+            "'": 78,
             ";": 79
         }
         var swaramMap = {
-            "s": "Ṃ",  "S": "Ṃ",
-            "a": "Ṃ",  "A": "Ṃ",
-            "`": "P̣",  
-            "1": "Ḍ",  
-            "q": "Ḍ",  "Q": "Ḍ",
-            "2": "Ṇ",  
-            "w": "Ṇ",  "W": "Ṇ",
-            "e": "S",  "E": "S",
-            "4": "R",  
-            "r": "R",  "R": "R",
-            "5": "G",  
-            "t": "G",  "T": "G",
-            "y": "M",  "Y": "M",
-            "7": "M",  "7": "M",
-            "u": "P",  "U": "P",
-            "8": "D",  
-            "i": "D",  "I": "D",
-            "9": "N",  
-            "o": "N",  "O": "N",
-            "p": "Ṡ",  "P": "Ṡ",
-            "-": "Ṙ",  
-            "[": "Ṙ",  
-            "=": "Ġ",  
-            "]": "Ġ",  
-            "\\": "Ṁ", 
-            "'": "Ṁ",  
-            ";": "Ṗ",  
-            ",": ","  
+            "s": "Ṃ", "S": "Ṃ",
+            "a": "Ṃ", "A": "Ṃ",
+            "`": "P̣",
+            "1": "Ḍ",
+            "q": "Ḍ", "Q": "Ḍ",
+            "2": "Ṇ",
+            "w": "Ṇ", "W": "Ṇ",
+            "e": "S", "E": "S",
+            "4": "R",
+            "r": "R", "R": "R",
+            "5": "G",
+            "t": "G", "T": "G",
+            "y": "M", "Y": "M",
+            "7": "M", "7": "M",
+            "u": "P", "U": "P",
+            "8": "D",
+            "i": "D", "I": "D",
+            "9": "N",
+            "o": "N", "O": "N",
+            "p": "Ṡ", "P": "Ṡ",
+            "-": "Ṙ",
+            "[": "Ṙ",
+            "=": "Ġ",
+            "]": "Ġ",
+            "\\": "Ṁ",
+            "'": "Ṁ",
+            ";": "Ṗ",
+            ",": ","
         }
-        var notation=""
+        var notation = ""
 
         var loopStart = 0.5,
             loopEnd = 7.5,
@@ -264,7 +485,7 @@
         ];
         var keyNames = new Array();
 
-        function getCharLength (str) {
+        function getCharLength(str) {
             // The string iterator that is used here iterates over characters,
             //  not mere code units
             return [...str].length;
@@ -336,33 +557,45 @@
             }
         }
 
+        // Helper: find polygon by key attribute (avoids CSS selector escaping issues)
+        function findKeyPolygon(keyChar) {
+            var polygons = document.querySelectorAll('[key]');
+            for (var i = 0; i < polygons.length; i++) {
+                if (polygons[i].getAttribute('key') === keyChar) return polygons[i];
+            }
+            return null;
+        }
+
         window.onkeydown = function (event) {
             if (!event.repeat) {
                 if (debug) console.log("keyDown", event.key, "keyboardMap", keyboardMap[event.key]);
                 if (typeof (keyboardMap[event.key]) != "undefined") {
                     noteOn(keyboardMap[event.key]);
+                    var el = findKeyPolygon(event.key);
+                    if (el) pressKey(el);
                 }
             }
         }
 
         window.onkeyup = function (event) {
-            const key = event.key
+            const key = event.key;
             if (debug) console.log("keyUp", key, "keyboardMap", keyboardMap[key]);
             if (typeof (keyboardMap[key]) != "undefined") {
                 noteOff(keyboardMap[key]);
+                var el = findKeyPolygon(key);
+                if (el) releaseKey(el);
             }
-
             if (key === "Backspace" && getCharLength(notation) > 0) {
-                notation=notation.substring(0, getCharLength(notation)-1)
+                notation = notation.substring(0, getCharLength(notation) - 1);
             } else if (key === "Delete") {
-                notation=""
+                notation = "";
             } else if (key === "Enter") {
-                console.log(notation)
-                notation=""
+                console.log(notation);
+                notation = "";
             } else if (key === "Tab") {
-                notation += ","
+                notation += ",";
             } else if (typeof (swaramMap[key]) != "undefined") {
-                notation += swaramMap[key]
+                notation += swaramMap[key];
             }
         }
 
@@ -462,19 +695,19 @@
                 var midiInfo = document.getElementById('midiInputDevicesInfo');
                 // Start of MIDI
                 if (navigator.requestMIDIAccess) {
-                    if ( midiInfo.innerText.indexOf('Supported!') == -1 ) {
+                    if (midiInfo.innerText.indexOf('Supported!') == -1) {
                         midiInfo.innerText += " Supported! "
                     }
                     if (debug) console.log('This browser supports WebMIDI!');
                     navigator.requestMIDIAccess().then(onMIDISuccess, onMIDIFailure);
                 } else {
-                    if ( midiInfo.innerText.indexOf('Supported!') == -1 ) {
+                    if (midiInfo.innerText.indexOf('Supported!') == -1) {
                         midiInfo.innerText += " Not Supported! "
                     }
                     if (debug) console.log('WebMIDI is not supported in this browser.');
                 }
             }
-            catch(err) {
+            catch (err) {
                 midiInfo.innerText += " Failed! " + err
             }
         }
@@ -525,8 +758,8 @@
                         noteOff(note);
                         break;
                     case 176: // control
-                        if ( note == 7 ) { // volume
-                            document.getElementById("myRange").value = (100 * velocity)/127;
+                        if (note == 7) { // volume
+                            document.getElementById("myRange").value = (100 * velocity) / 127;
                             onGainChange();
                         }
                         break;
@@ -580,11 +813,29 @@
         var notePlaying = 0;
         function play(polygon) {
             notePlaying = keyboardMap[polygon.getAttribute('key')];
-            noteOn(notePlaying)
+            noteOn(notePlaying);
+            pressKey(polygon);
+            // Ripple
+            try {
+                var bbox = polygon.getBBox();
+                var cx = bbox.x + bbox.width / 2;
+                var cy = bbox.y + bbox.height * 0.75;
+                var svg = polygon.ownerSVGElement;
+                var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('cx', cx);
+                c.setAttribute('cy', cy);
+                c.setAttribute('r', '4');
+                c.setAttribute('class', 'key-ripple');
+                svg.appendChild(c);
+                c.addEventListener('animationend', function () {
+                    if (c.parentNode) c.parentNode.removeChild(c);
+                });
+            } catch (e) { }
         }
 
         function stop(polygon) {
-            noteOff(notePlaying)
+            noteOff(notePlaying);
+            releaseKey(polygon);
         }
 
         function onGainChange() {
@@ -614,272 +865,351 @@
             }
         }
 
+        // ── Auto-load splash: calls load() immediately, dismisses after 2.7s ──
+        var _loaded = false;
+        function _autoLoad() {
+            if (_loaded) return;
+            _loaded = true;
+            var overlay = document.getElementById('load');
+            overlay.classList.add('hiding');
+            overlay.addEventListener('transitionend', function () {
+                overlay.style.display = 'none';
+            }, { once: true });
+            load();
+        }
+        // Start loading immediately (AudioContext may suspend until first key press — that's fine)
+        load();
+        // Auto-dismiss splash after the progress bar animation completes
+        setTimeout(_autoLoad, 2700);
+        // Also allow early dismiss on any user gesture
+        ['click', 'touchstart', 'keydown'].forEach(function (evt) {
+            document.addEventListener(evt, _autoLoad, { once: true, passive: true });
+        });
+
+        // ── Cross-browser key press using direct SVG attribute ─────────────
+        //    CSS transform-box/fill-box is unreliable in Edge/Safari on SVG.
+        //    We use setAttribute('transform') directly instead.
+        var WHITE_NORMAL_FILL = 'url(#whiteKeyGrad)';
+        var WHITE_ACTIVE_FILL = 'url(#whiteActiveGrad)';
+        var BLACK_NORMAL_FILL = 'url(#blackKeyGrad)';
+        var BLACK_ACTIVE_FILL = 'url(#blackActiveGrad)';
+
+        function pressKey(polygon) {
+            var isBlack = polygon.classList.contains('black');
+            // 1. Color fill swap
+            polygon.setAttribute('fill', isBlack ? BLACK_ACTIVE_FILL : WHITE_ACTIVE_FILL);
+            // 2. Stroke glow
+            polygon.setAttribute('stroke', '#0ed9b0');
+            polygon.setAttribute('stroke-width', isBlack ? '1.8' : '2');
+            // 3. Scale-down via SVG transform (universal)
+            try {
+                var bbox = polygon.getBBox();
+                var cx = bbox.x + bbox.width / 2;
+                var ty = bbox.y + bbox.height * 0.05; // top anchor Y
+                // scaleY(0.97) about top-centre — subtle press depth
+                polygon.setAttribute('transform',
+                    'translate(' + cx + ',' + ty + ') scale(1,0.97) translate(-' + cx + ',-' + ty + ')');
+            } catch (e) { }
+            polygon.classList.add('active');
+        }
+
+        function releaseKey(polygon) {
+            var isBlack = polygon.classList.contains('black');
+            polygon.setAttribute('fill', isBlack ? BLACK_NORMAL_FILL : WHITE_NORMAL_FILL);
+            polygon.setAttribute('stroke', isBlack ? '#000' : '#555');
+            polygon.setAttribute('stroke-width', '0.8');
+            polygon.removeAttribute('transform');
+            polygon.classList.remove('active');
+        }
+
         if ("serviceWorker" in navigator) {
-            window.addEventListener("load", function() {
+            window.addEventListener("load", function () {
                 navigator.serviceWorker
-                .register("/serviceworker.js")
-                .then(res => console.log("service worker registered"))
-                .catch(err => console.log("service worker not registered", err));
+                    .register("/serviceworker.js")
+                    .then(res => console.log("service worker registered"))
+                    .catch(err => console.log("service worker not registered", err));
             });
         }
     </script>
 </head>
 
 <body>
-    <div class="w3-container w3-teal">
-        <h3>Web Harmonium</h3>
+    <div id="load">
+        <i class="fa fa-music splash-icon"></i>
+        <h1 class="splash-title">Web Harmonium</h1>
+        <p class="splash-sub">by Rajaraman Iyer</p>
+        <div class="splash-bar-wrap">
+            <div class="splash-bar"></div>
+        </div>
+        <button class="splash-btn" onclick="_autoLoad()">Start Now &nbsp;&#9658;</button>
     </div>
+    <!-- We wrap the content in a flex div because JavaScript injects display:block on mainScreen -->
+    <div id="mainScreen" style="display: none; height: 100%;">
+        <div style="display: flex; height: 100%; width: 100%; flex-direction: column;">
+            <div class="top-control-bar">
+                <!-- Volume -->
+                <div class="control-group">
+                    <i class="fa fa-volume-up" title="Volume"></i>
+                    <div class="slidecontainer" style="width: 100px;">
+                        <input type="range" min="1" max="100" value="30" class="slider" id="myRange"
+                            onchange="onGainChange()">
+                    </div>
+                    <span id="volumeLevel" style="display:none;"></span>
+                </div>
 
-    <div id="load" class="w3-container w3-panel">
-        <button class="w3-button w3-block w3-blue-gray"
-            onclick="document.getElementById('load').style.display='none'; load();">Load
-            Module</button>
-    </div>
-    <div id="mainScreen" style="display: none;">
-        <center>
-            <svg width=294 height=110>
-                <polygon points="0,0 14,0 14,50 21,50 21,100 0,100 0,0 " class="white" key="`" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="14,0 28,0 28,50 14,50 14,0 " class="black" key="1" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="21,50 28,50 28,0 35,0 35,50 42,50 42,100 21,100 21,50 " class="white" key="q"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="35,0 49,0 49,50 35,50 35,0 " class="black" key="2" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="42,50 49,50 49,0 63,0 63,100 42,100 42,50 " class="white" key="w"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="63,0 77,0 77,50 84,50 84,100 63,100 63,0 " class="white" key="e"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="77,0 91,0 91,50 77,50 77,0 " class="black" key="4" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="84,50 91,50 91,0 98,0 98,50 105,50 105,100 84,100 84,50 " class="white" key="r"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="98,0 112,0 112,50 98,50 98,0 " class="black" key="5" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="105,50 112,50 112,0 126,0 126,100 105,100 105,50 " class="white" key="t"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="126,0 140,0 140,50 147,50 147,100 126,100 126,0 " class="white" key="y"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="140,0 154,0 154,50 140,50 140,0 " class="black" key="7" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="147,50 154,50 154,0 161,0 161,50 168,50 168,100 147,100 147,50 " class="white" key="u"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="161,0 175,0 175,50 161,50 161,0 " class="black" key="8" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="168,50 175,50 175,0 182,0 182,50 189,50 189,100 168,100 168,50 " class="white" key="i"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="182,0 196,0 196,50 182,50 182,0 " class="black" key="9" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="189,50 196,50 196,0 210,0 210,100 189,100 189,50 " class="white" key="o"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="210,0 224,0 224,50 231,50 231,100 210,100 210,0 " class="white" key="p"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="224,0 238,0 238,50 224,50 224,0 " class="black" key="-" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="231,50 238,50 238,0 245,0 245,50 252,50 252,100 231,100 231,50 " class="white" key="["
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="245,0 259,0 259,50 245,50 245,0 " class="black" key="=" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="252,50 259,50 259,0 273,0 273,100 252,100 252,50 " class="white" key="]"
-                    onmousedown="play(this)" onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
-                <polygon points="273,0 294,0 294,100 273,100 273,0 " class="white" key="\" onmousedown="play(this)"
-                    onmouseup="stop(this)" ontouchstart="play(this)" ontouchend="stop(this)"
-                    ontouchmove="console.log('touchmove',this.getAttribute('key'))"
-                    ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                <!-- Reverb -->
+                <div class="control-group">
+                    <label>Reverb</label>
+                    <label class="switch">
+                        <input id="useReverb" type="checkbox" onclick="updateReverbState(this.checked)">
+                        <span class="toggle round"></span>
+                    </label>
+                </div>
 
-                <!--white keys-->
-                <text x="7" y="65" fill="black" font-family="courier new" font-size="14">`</text>
-                <text x="28" y="65" fill="black" font-family="courier new" font-size="14">q</text>
-                <text x="49" y="65" fill="black" font-family="courier new" font-size="14">w</text>
-                <text x="70" y="65" fill="black" font-family="courier new" font-size="14">e</text>
-                <text x="91" y="65" fill="black" font-family="courier new" font-size="14">r</text>
-                <text x="112" y="65" fill="black" font-family="courier new" font-size="14">t</text>
-                <text x="133" y="65" fill="black" font-family="courier new" font-size="14">y</text>
-                <text x="154" y="65" fill="black" font-family="courier new" font-size="14">u</text>
-                <text x="175" y="65" fill="black" font-family="courier new" font-size="14">i</text>
-                <text x="196" y="65" fill="black" font-family="courier new" font-size="14">o</text>
-                <text x="217" y="65" fill="black" font-family="courier new" font-size="14">p</text>
-                <text x="238" y="65" fill="black" font-family="courier new" font-size="14">[</text>
-                <text x="259" y="65" fill="black" font-family="courier new" font-size="14">]</text>
-                <text x="280" y="65" fill="black" font-family="courier new" font-size="14">\</text>
+                <!-- MIDI -->
+                <div class="control-group">
+                    <i class="fa fa-keyboard-o" title="MIDI Keyboard"></i>
+                    <select id="midiInputDevices"
+                        style="max-width: 120px; font-size: 12px; padding: 4px; border-radius: 4px;"
+                        title="Select MIDI Device"></select>
+                    <button class="icon-btn" onclick="requestMIDIAccess()" style="padding: 4px 8px;"
+                        title="Refresh MIDI">
+                        <i class="fa fa-refresh"></i>
+                    </button>
+                    <span id="midiInputDevicesInfo" style="display:none;">MIDI Keyboard</span>
+                </div>
 
-                <!--black keys-->
-                <text x="16" y="30" fill="white" font-family="courier new" font-size="14">1</text>
-                <text x="37" y="30" fill="white" font-family="courier new" font-size="14">2</text>
-                <text x="79" y="30" fill="white" font-family="courier new" font-size="14">4</text>
-                <text x="100" y="30" fill="white" font-family="courier new" font-size="14">5</text>
-                <text x="142" y="30" fill="white" font-family="courier new" font-size="14">7</text>
-                <text x="163" y="30" fill="white" font-family="courier new" font-size="14">8</text>
-                <text x="184" y="30" fill="white" font-family="courier new" font-size="14">9</text>
-                <text x="226" y="30" fill="white" font-family="courier new" font-size="14">-</text>
-                <text x="247" y="30" fill="white" font-family="courier new" font-size="14">=</text>
+                <!-- Transpose -->
+                <div class="control-group">
+                    <label title="Transpose (Root Note)">Transpose: <span id='rootNote'>C</span></label>
+                    <span id='transpose' style="display:none;">0</span>
+                    <button class="icon-btn" onclick="javascript:shiftSemitone(-1)"><i class="fa fa-minus"></i></button>
+                    <button class="icon-btn" onclick="javascript:shiftSemitone(1)"><i class="fa fa-plus"></i></button>
+                </div>
 
-                <text x="70" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">C</text>
-                <text x="91" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">D</text>
-                <text x="112" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">E</text>
-                <text x="133" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">F</text>
-                <text x="154" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">G</text>
-                <text x="175" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">A</text>
-                <text x="196" y="90" fill="blue" font-family="courier new" font-weight=bold font-size="14">B</text>
+                <!-- Octave -->
+                <div class="control-group">
+                    <label title="Octave">Octave: <span id='octave'>4</span></label>
+                    <button class="icon-btn" onclick="javascript:shiftOctave(-1)"><i class="fa fa-minus"></i></button>
+                    <button class="icon-btn" onclick="javascript:shiftOctave(1)"><i class="fa fa-plus"></i></button>
+                </div>
 
-            </svg>
-        </center>
-
-        <div class="w3-container">
-
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">Volume: <span id="volumeLevel"></span></h3>
-                <div class="slidecontainer">
-                    <input type="range" min="1" max="100" value="30" class="slider" id="myRange"
-                        onchange="onGainChange()">
+                <!-- Reeds -->
+                <div class="control-group">
+                    <label title="Additional Reeds">Reeds: <span id='stack'>0</span></label>
+                    <button class="icon-btn" onclick="javascript:changeStack(-1)"><i class="fa fa-minus"></i></button>
+                    <button class="icon-btn" onclick="javascript:changeStack(1)"><i class="fa fa-plus"></i></button>
                 </div>
             </div>
-            <hr>
 
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">
-                    <span class="w3-left-align">Reverb</span>
-                    <span class="w3-right-align">
-                        <label class="switch">
-                            <input id="useReverb" type="checkbox" onclick="updateReverbState(this.checked)">
-                            <span class="toggle round"></span>
-                        </label>
-                    </span>
-                </h3>
+            <div class="keyboard-container">
+                <svg viewBox="0 0 294 110" preserveAspectRatio="xMidYMax meet">
+                    <defs>
+                        <!-- White key gradient: top bright, bottom slightly shadowed -->
+                        <linearGradient id="whiteKeyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="70%" stop-color="#f0f0f0" />
+                            <stop offset="100%" stop-color="#d8d8d8" />
+                        </linearGradient>
+                        <!-- White key pressed gradient: teal-tinted press state -->
+                        <linearGradient id="whiteActiveGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#c8f5eb" />
+                            <stop offset="60%" stop-color="#a0e8d8" />
+                            <stop offset="100%" stop-color="#72d5be" />
+                        </linearGradient>
+                        <!-- Black key gradient: dark top, slightly lighter bottom -->
+                        <linearGradient id="blackKeyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1a1a1a" />
+                            <stop offset="80%" stop-color="#111111" />
+                            <stop offset="100%" stop-color="#2a2a2a" />
+                        </linearGradient>
+                        <!-- Rounded key clip path -->
+                        <clipPath id="keyboardClip">
+                            <rect x="0" y="0" width="294" height="110" rx="8" ry="8" />
+                        </clipPath>
+                        <linearGradient id="blackActiveGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0d4d40" />
+                            <stop offset="100%" stop-color="#1abc9c" stop-opacity="0.8" />
+                        </linearGradient>
+                    </defs>
+                    <g clip-path="url(#keyboardClip)">
+                    <!-- White key ` : right-notched, bottom x:0-21 -->
+                    <path d="M 0,0 L 14,0 L 14,50 L 21,50 L 21,97 Q 21,100 18,100 L 3,100 Q 0,100 0,97 Z"
+                        class="white" key="`" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 1 : x:14-28 -->
+                    <path d="M 14,0 L 28,0 L 28,47 Q 28,50 25,50 L 17,50 Q 14,50 14,47 Z"
+                        class="black" key="1" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key q : double-notched, bottom x:21-42 -->
+                    <path d="M 21,50 L 28,50 L 28,0 L 35,0 L 35,50 L 42,50 L 42,97 Q 42,100 39,100 L 24,100 Q 21,100 21,97 Z"
+                        class="white" key="q" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 2 : x:35-49 -->
+                    <path d="M 35,0 L 49,0 L 49,47 Q 49,50 46,50 L 38,50 Q 35,50 35,47 Z"
+                        class="black" key="2" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key w : left-notched, bottom x:42-63 -->
+                    <path d="M 42,50 L 49,50 L 49,0 L 63,0 L 63,97 Q 63,100 60,100 L 45,100 Q 42,100 42,97 Z"
+                        class="white" key="w" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key e : right-notched, bottom x:63-84 -->
+                    <path d="M 63,0 L 77,0 L 77,50 L 84,50 L 84,97 Q 84,100 81,100 L 66,100 Q 63,100 63,97 Z"
+                        class="white" key="e" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 4 : x:77-91 -->
+                    <path d="M 77,0 L 91,0 L 91,47 Q 91,50 88,50 L 80,50 Q 77,50 77,47 Z"
+                        class="black" key="4" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key r : double-notched, bottom x:84-105 -->
+                    <path d="M 84,50 L 91,50 L 91,0 L 98,0 L 98,50 L 105,50 L 105,97 Q 105,100 102,100 L 87,100 Q 84,100 84,97 Z"
+                        class="white" key="r" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 5 : x:98-112 -->
+                    <path d="M 98,0 L 112,0 L 112,47 Q 112,50 109,50 L 101,50 Q 98,50 98,47 Z"
+                        class="black" key="5" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key t : left-notched, bottom x:105-126 -->
+                    <path d="M 105,50 L 112,50 L 112,0 L 126,0 L 126,97 Q 126,100 123,100 L 108,100 Q 105,100 105,97 Z"
+                        class="white" key="t" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key y : right-notched, bottom x:126-147 -->
+                    <path d="M 126,0 L 140,0 L 140,50 L 147,50 L 147,97 Q 147,100 144,100 L 129,100 Q 126,100 126,97 Z"
+                        class="white" key="y" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 7 : x:140-154 -->
+                    <path d="M 140,0 L 154,0 L 154,47 Q 154,50 151,50 L 143,50 Q 140,50 140,47 Z"
+                        class="black" key="7" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key u : double-notched, bottom x:147-168 -->
+                    <path d="M 147,50 L 154,50 L 154,0 L 161,0 L 161,50 L 168,50 L 168,97 Q 168,100 165,100 L 150,100 Q 147,100 147,97 Z"
+                        class="white" key="u" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 8 : x:161-175 -->
+                    <path d="M 161,0 L 175,0 L 175,47 Q 175,50 172,50 L 164,50 Q 161,50 161,47 Z"
+                        class="black" key="8" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key i : double-notched, bottom x:168-189 -->
+                    <path d="M 168,50 L 175,50 L 175,0 L 182,0 L 182,50 L 189,50 L 189,97 Q 189,100 186,100 L 171,100 Q 168,100 168,97 Z"
+                        class="white" key="i" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key 9 : x:182-196 -->
+                    <path d="M 182,0 L 196,0 L 196,47 Q 196,50 193,50 L 185,50 Q 182,50 182,47 Z"
+                        class="black" key="9" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key o : left-notched, bottom x:189-210 -->
+                    <path d="M 189,50 L 196,50 L 196,0 L 210,0 L 210,97 Q 210,100 207,100 L 192,100 Q 189,100 189,97 Z"
+                        class="white" key="o" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key p : right-notched, bottom x:210-231 -->
+                    <path d="M 210,0 L 224,0 L 224,50 L 231,50 L 231,97 Q 231,100 228,100 L 213,100 Q 210,100 210,97 Z"
+                        class="white" key="p" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key - : x:224-238 -->
+                    <path d="M 224,0 L 238,0 L 238,47 Q 238,50 235,50 L 227,50 Q 224,50 224,47 Z"
+                        class="black" key="-" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key [ : double-notched, bottom x:231-252 -->
+                    <path d="M 231,50 L 238,50 L 238,0 L 245,0 L 245,50 L 252,50 L 252,97 Q 252,100 249,100 L 234,100 Q 231,100 231,97 Z"
+                        class="white" key="[" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- Black key = : x:245-259 -->
+                    <path d="M 245,0 L 259,0 L 259,47 Q 259,50 256,50 L 248,50 Q 245,50 245,47 Z"
+                        class="black" key="=" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key ] : left-notched, bottom x:252-273 -->
+                    <path d="M 252,50 L 259,50 L 259,0 L 273,0 L 273,97 Q 273,100 270,100 L 255,100 Q 252,100 252,97 Z"
+                        class="white" key="]" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+                    <!-- White key \ : plain rect, bottom x:273-294 -->
+                    <path d="M 273,0 L 294,0 L 294,97 Q 294,100 291,100 L 276,100 Q 273,100 273,97 Z"
+                        class="white" key="\" onmousedown="play(this)" onmouseup="stop(this)"
+                        ontouchstart="play(this)" ontouchend="stop(this)"
+                        ontouchmove="console.log('touchmove',this.getAttribute('key'))"
+                        ontouchcancel="console.log('touchcancel',this.getAttribute('key'))" />
+
+                    <!--white keys-->
+                    <text x="7"   y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">`</text>
+                    <text x="28"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">q</text>
+                    <text x="49"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">w</text>
+                    <text x="70"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">e</text>
+                    <text x="91"  y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">r</text>
+                    <text x="112" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">t</text>
+                    <text x="133" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">y</text>
+                    <text x="154" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">u</text>
+                    <text x="175" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">i</text>
+                    <text x="196" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">o</text>
+                    <text x="217" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">p</text>
+                    <text x="238" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">[</text>
+                    <text x="259" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">]</text>
+                    <text x="278" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#555" opacity="0.55">\</text>
+
+                    <!--black keys-->
+                    <text x="16"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">1</text>
+                    <text x="37"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">2</text>
+                    <text x="79"  y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">4</text>
+                    <text x="100" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">5</text>
+                    <text x="142" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">7</text>
+                    <text x="163" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">8</text>
+                    <text x="184" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">9</text>
+                    <text x="226" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">-</text>
+                    <text x="247" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#bbb" opacity="0.6">=</text>
+
+                    <!--note names-->
+                    <text x="70"  y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">C</text>
+                    <text x="91"  y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">D</text>
+                    <text x="112" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">E</text>
+                    <text x="133" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">F</text>
+                    <text x="154" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">G</text>
+                    <text x="175" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">A</text>
+                    <text x="196" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#4dd0c4" opacity="0.75">B</text>
+                    </g>
+                </svg>
             </div>
-            <hr>
-
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">
-                    <table width="100%">
-                        <tbody>
-                            <tr>
-                                <td width="10%">&nbsp;</td>
-                                <td width="80%"><span id="midiInputDevicesInfo">MIDI Keyboard</span></td>
-                                <td align=right width="10%"><button onclick="requestMIDIAccess()"><i
-                                            class="fa fa-refresh" style="font-size:36px;"></i></button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </h3>
-                <div class="w3-center" width="100%">
-                    <select id="midiInputDevices" width="100%"></select>
-                </div>
-            </div>
-            <hr>
-
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">Transpose - <span id='rootNote'>C</span></h3>
-
-                <table width="100%">
-                    <tbody>
-                        <tr>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:shiftSemitone(-1)">-</a>
-                            </td>
-                            <td class="w3-center" width="80%">
-                                <h4><span id='transpose'>0</span></h4>
-                            </td>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:shiftSemitone(1)">+</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <hr>
-
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">Current Octave</h3>
-
-                <table width="100%">
-                    <tbody>
-                        <tr>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:shiftOctave(-1)">-</a>
-                            </td>
-                            <td class="w3-center" width="80%">
-                                <h4 id='octave'>4</h4>
-                            </td>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:shiftOctave(1)">+</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <hr>
-
-            <div class="w3-container w3-card">
-                <h3 class="w3-color w3-blue-gray w3-center">Additional Reeds</h3>
-
-                <table width="100%">
-                    <tbody>
-                        <tr>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:changeStack(-1)">-</a>
-                            </td>
-                            <td class="w3-center" width="80%">
-                                <h4 id='stack'>0</h4>
-                            </td>
-                            <td class="w3-center" width="10%">
-                                <a class="w3-btn w3-grey w3-round" style="width:75px"
-                                    onclick="javascript:changeStack(1)">+</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
         </div>
     </div>
 </body>
